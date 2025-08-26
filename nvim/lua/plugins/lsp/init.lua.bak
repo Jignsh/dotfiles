@@ -1,0 +1,41 @@
+return {
+  -- Mason installer
+  {
+    "williamboman/mason.nvim",
+    opts = {},
+  },
+
+  -- Mason LSP Config
+  {
+    "williamboman/mason-lspconfig.nvim",
+    dependencies = {
+      "williamboman/mason.nvim",
+      "neovim/nvim-lspconfig",
+    },
+    config = function()
+      local mason_lspconfig = require("mason-lspconfig")
+      local lspconfig = require("lspconfig")
+
+      -- Ensure these LSPs are installed
+      mason_lspconfig.setup({
+        ensure_installed = { "lua_ls", "rust_analyzer", "ts_ls" },
+      })
+
+      -- Rust LSP
+      lspconfig.rust_analyzer.setup({})
+
+      -- TypeScript / JavaScript LSP
+      lspconfig.ts_ls.setup({
+        filetypes = { "lua", "typescript", "typescriptreact", "javascript", "javascriptreact" },
+        root_dir = lspconfig.util.root_pattern("package.json", "tsconfig.json", ".git"),
+        on_attach = function(client, bufnr)
+          local opts = { noremap = true, silent = true, buffer = bufnr }
+          vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
+          vim.keymap.set("n", "K", vim.lsp.buf.hover, opts)
+          vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, opts)
+          vim.keymap.set("n", "<leader>ga", vim.lsp.buf.code_action, opts)
+        end,
+      })
+    end,
+  },
+}
